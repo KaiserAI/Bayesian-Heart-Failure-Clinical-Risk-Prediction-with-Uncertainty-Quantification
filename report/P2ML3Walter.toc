@@ -1,0 +1,7 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
+\contentsline {section}{\numberline {2}Modelo Base}{2}{section.2}%
+\contentsline {section}{\numberline {3}Priors Fuertes (Normal con $\\sigma = 1$ o $\\sigma = 2$)}{2}{section.3}%
+\contentsline {section}{\numberline {4}Priors Débiles (Normal con $\\sigma = 5$ o $\\sigma = 10$)}{2}{section.4}%
+\contentsline {section}{\numberline {5}Comparativa Final}{2}{section.5}%
+\contentsline {section}{\numberline {6}Conclusión}{2}{section.6}%

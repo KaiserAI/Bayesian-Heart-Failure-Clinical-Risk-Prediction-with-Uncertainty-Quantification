@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================
+% PAQUETES
+% ============================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{float}
+
+\geometry{margin=2.2cm}
+\setstretch{1.15}
+
+% ============================
+% DOCUMENTO
+% ============================
+\begin{document}
+
+% --------------------------------------
+% PORTADA
+% --------------------------------------
+\begin{titlepage}
+	\centering
+	{\Large \textbf{Informe del Sistema Desarrollado}}\\[0.3cm]
+	{\large Asignatura: Inteligencia Ambiental y Computación Ubicua}\\[0.1cm]
+	{\large Práctica 2}\\[0.8cm]
+	{\Large \textbf{Regresión Logística Bayesiana: Selección del Modelo y Validación Experimental}}\\[0.8cm]
+	{\large Autor: José Walter Hernández Pérez}\\[0.1cm]
+	{\large Universidad Rey Juan Carlos}\\[1.5cm]
+	{\large Fecha: \today}
+	\vfill
+\end{titlepage}
+
+% ======================================
+% 1. INTRODUCCIÓN
+% ======================================
+\section{Introducción}
+
+El presente informe describe la construcción y validación de un sistema de \textbf{Regresión Logística Bayesiana} para predecir riesgo clínico a partir de datos tabulares. Se exploraron alternativas priorizando dos criterios fundamentales:
+
+\begin{itemize}
+	\item \textbf{Interpretabilidad médica}, indispensable en sistemas clínicos.
+	\item Evitar complejidad innecesaria.
+\end{itemize}
+
+El modelo final combina prior Normal(0, $ \sigma=10 $)\, normalización estándar newline y propuesta MCMC=0.1, \newline
+equilibrando estabilidad, interpretabilidad y capacidad predictiva.
+
+% ======================================
+% 2. ANÁLISIS EXPLORATORIO DE DATOS (EDA)
+% ======================================
+\section{Análisis Exploratorio de Datos (EDA)}
+
+El análisis exploratorio evidenció dos elementos clave que condicionan el diseño del modelo.
+
+\subsection*{Desbalance de la Variable Objetivo}
+
+El dataset presenta fuerte desbalance, lo cual requiere:
+
+\begin{itemize}
+	\item No depender del umbral estándar de 0.5.
+	\item Priorizar \textbf{Recall} para reducir falsos negativos.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.70\linewidth]{plots/eda_balance.png}
+	\caption{Distribución de la variable objetivo. El desbalance motivó la calibración del umbral posterior.}
+\end{figure}
+
+\subsection*{Disparidad de Escalas}
+
+Las variables poseían rangos heterogéneos, obligando a normalizar para evitar que atributos de gran magnitud dominen el ajuste del modelo.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{plots/eda_escalas.png}
+	\caption{Comparativa de escalas. La disparidad de magnitudes justifica la normalización obligatoria.}
+\end{figure}
+
+% ======================================
+% 3. EVOLUCIÓN EXPERIMENTAL
+% ======================================
+\section{Evolución Experimental}
+
+Se evaluaron múltiples variantes con el fin de garantizar estabilidad estadística y consistencia clínica.
+
+\subsection{Transformaciones Logarítmicas}
+
+A pesar de mejorar ciertas simetrías, se descartaron por:
+
+\begin{itemize}
+	\item Pérdida de interpretabilidad en variables clínicas.
+	\item Inconsistencias numéricas entre conjuntos.
+\end{itemize}
+
+
+\subsection{Priors Fuertes \texorpdfstring{$\sigma = \{x \mid 1 \le x \le 2\}$}{sigma entre 1 y 2}}
+
+Los priors muy concentrados contrajeron los coeficientes a cero, produciendo \textbf{underfitting} y pérdida de recall.
+
+\subsection{PCA}
+
+Descartado por:
+
+\begin{itemize}
+	\item Eliminación total de interpretabilidad.
+	\item Mezcla MCMC inestable al perder la semántica original.
+\end{itemize}
+
+\subsection{Data Augmentation}
+
+Descartado por no dar una mejora considerable dado el ruido añadido.
+
+\subsection{Tamaño de Propuesta}
+
+El análisis de trazas determinó que 0.1 proporcionaba la mejor mezcla.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.70\linewidth]{plots/proposal_tuning_trace.png}
+	\caption{Trazas de las cadenas MCMC con proposal=0.1. Se observa una mezcla adecuada y estabilidad.}
+\end{figure}
+
+% ======================================
+% 4. MODELO FINAL SELECCIONADO
+% ======================================
+\section{Modelo Final Seleccionado}
+
+El modelo propuesto:
+
+\begin{itemize}
+	\item \textbf{Regresión Logística Bayesiana}
+	\item Prior: Normal(0, $\sigma=10$)
+	\item 40\,000 iteraciones MCMC (10\% burn-in)
+	\item Propuesta=0.1
+	\item Sin PCA ni transformaciones logarítmicas
+	\item Umbral final calibrado: \textbf{0.42}
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.70\linewidth]{plots/final_calibration_curve.png}
+	\caption{Curva de Calibración. El umbral de 0.42 maximiza el equilibrio clínico frente al estándar de 0.5.}
+\end{figure}
+
+% ======================================
+% 5. RESULTADOS Y DISCUSIÓN
+% ======================================
+\section{Resultados y Discusión}
+
+\subsection{Rendimiento Predictivo}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.60\linewidth]{plots/inference_confusion_matrix.png}
+	\caption{Matriz de Confusión del modelo final (Umbral 0.42).}
+\end{figure}
+
+\subsection{Interpretación de Coeficientes}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.70\linewidth]{plots/final_forest_plot.png}
+	\caption{Forest Plot de coeficientes: Influencia e Incertidumbre.}
+\end{figure}
+
+
+Se encontró una configuración en la que no asustar de más a pacientes sanos y no dejarse fuera a muchos enfermos, para salvar vidas, pero no sobresaturar el sistema sanitario. El modelo alcanza una \textbf{accuracy} del 83,3\%. La \textbf{precisión} es perfecta (1,0), lo que significa que todas las predicciones de fallo cardiaco fueron correctas y no se produjeron falsos positivos. El \textbf{recall} se sitúa en 0,5833, es decir, el modelo detecta alrededor del 58\% de los pacientes realmente enfermos, lo que evidencia la existencia de algunos falsos negativos y resalta la necesidad de complementar la predicción con juicio clínico. El \textbf{F1-Score}, que combina precisión y recall, alcanza 0,7368, reflejando un equilibrio adecuado entre seguridad y detección de riesgo. Finalmente, el \textbf{ROC-AUC} de 0,7917 demuestra que el modelo tiene una buena capacidad global para distinguir entre pacientes sanos y enfermos.
+% ======================================
+% 6. CONCLUSIÓN
+% ======================================
+\section{Conclusión}
+
+El modelo final proporciona un equilibrio adecuado entre estabilidad estadística, interpretabilidad y rendimiento clínico. El uso de priors moderados, normalización y calibración del umbral permite obtener un sistema robusto, sencillo y aplicable a tareas de apoyo médico.
+
+\end{document}
