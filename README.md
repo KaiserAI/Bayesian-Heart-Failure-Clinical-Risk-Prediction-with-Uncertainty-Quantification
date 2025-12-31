@@ -56,7 +56,7 @@ Log-transformations were evaluated but discarded to avoid distorting coefficient
 
 ### Core Model
 - **Model:** Bayesian Logistic Regression  
-  \( y \sim \text{Bernoulli}(\sigma(X\beta)) \)
+  $\( y \sim \text{Bernoulli}(\sigma(X\beta)) \)$
 
 - **Inference:** Custom Metropolis–Hastings MCMC
 - **Outputs:**  
